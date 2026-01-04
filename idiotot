@@ -54,6 +54,14 @@
     background: #4f46e5;
   }
 
+  .secondary {
+    background: #ef4444;
+  }
+
+  .secondary:hover {
+    background: #dc2626;
+  }
+
   .hidden {
     display: none;
   }
@@ -68,6 +76,12 @@
     font-size: 26px;
     margin-top: 10px;
     color: #16a34a;
+  }
+
+  .hint {
+    font-size: 18px;
+    margin-top: 8px;
+    color: #2563eb;
   }
 
   .warning {
@@ -110,6 +124,10 @@
   <div id="roleInfo" class="hidden">
     <div class="role" id="roleText"></div>
     <div class="word" id="wordText"></div>
+    <div id="hintBox" class="hidden">
+      <div class="hint" id="hint1"></div>
+      <div class="hint" id="hint2"></div>
+    </div>
     <p class="warning">Hide screen & pass device</p>
     <button onclick="nextPlayer()">Done</button>
   </div>
@@ -118,7 +136,7 @@
 <div class="card hidden" id="done">
   <h1>Game Ready 🎉</h1>
   <p>Both players have seen their roles.</p>
-  <p>Start playing!</p>
+  <button class="secondary" onclick="resetGame()">End Game / New Game</button>
 </div>
 
 <script>
@@ -135,6 +153,7 @@ const words = {
 let players = [];
 let roles = [];
 let secretWord = "";
+let hints = [];
 let current = 0;
 
 function startGame() {
@@ -149,13 +168,21 @@ function startGame() {
   }
 
   players = [p1, p2];
-  secretWord = words[category][Math.floor(Math.random() * words[category].length)];
+
+  const categoryWords = [...words[category]];
+  secretWord = categoryWords.splice(
+    Math.floor(Math.random() * categoryWords.length), 1
+  )[0];
+
+  hints = categoryWords.sort(() => 0.5 - Math.random()).slice(0, 2);
 
   if (mode === "known") {
     roles = ["Innocent", "Mystery"];
   } else {
-    roles = [Math.random() > 0.5 ? "Innocent" : "Mystery",
-             Math.random() > 0.5 ? "Innocent" : "Mystery"];
+    roles = [
+      Math.random() > 0.5 ? "Innocent" : "Mystery",
+      Math.random() > 0.5 ? "Innocent" : "Mystery"
+    ];
   }
 
   current = 0;
@@ -173,8 +200,16 @@ function updateReveal() {
 function showRole() {
   document.getElementById("roleInfo").classList.remove("hidden");
   document.getElementById("roleText").innerText = `Role: ${roles[current]}`;
-  document.getElementById("wordText").innerText =
-    roles[current] === "Innocent" ? `Word: ${secretWord}` : "You do NOT know the word";
+
+  if (roles[current] === "Innocent") {
+    document.getElementById("wordText").innerText = `Word: ${secretWord}`;
+    document.getElementById("hintBox").classList.add("hidden");
+  } else {
+    document.getElementById("wordText").innerText = "You do NOT know the word";
+    document.getElementById("hintBox").classList.remove("hidden");
+    document.getElementById("hint1").innerText = `Hint 1: ${hints[0]}`;
+    document.getElementById("hint2").innerText = `Hint 2: ${hints[1]}`;
+  }
 }
 
 function nextPlayer() {
@@ -185,6 +220,10 @@ function nextPlayer() {
   } else {
     updateReveal();
   }
+}
+
+function resetGame() {
+  location.reload();
 }
 </script>
 
