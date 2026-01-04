@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mystery Word Game</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #6ee7ff, #a78bfa);
+    margin: 0;
+    padding: 0;
+    color: #222;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+  }
+
+  input, select {
+    background: #f1f5f9;
+  }
+
+  button {
+    background: #6366f1;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  button:hover {
+    background: #4f46e5;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .role {
+    font-size: 22px;
+    margin-top: 15px;
+    font-weight: bold;
+  }
+
+  .word {
+    font-size: 26px;
+    margin-top: 10px;
+    color: #16a34a;
+  }
+
+  .warning {
+    font-size: 14px;
+    color: #dc2626;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="setup">
+  <h1>🎭 Mystery Word</h1>
+
+  <input id="p1" placeholder="Player 1 Name">
+  <input id="p2" placeholder="Player 2 Name">
+
+  <select id="category">
+    <option value="movies">🎬 Movies</option>
+    <option value="tv">📺 TV Shows</option>
+    <option value="pop">🎵 Pop Culture</option>
+    <option value="animals">🐶 Animals</option>
+    <option value="food">🍕 Food</option>
+    <option value="sports">🏀 Sports</option>
+    <option value="jobs">👨‍🚒 Professions</option>
+  </select>
+
+  <select id="mode">
+    <option value="known">Known Innocent</option>
+    <option value="mystery">Full Mystery</option>
+  </select>
+
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<div class="card hidden" id="reveal">
+  <h1 id="revealTitle"></h1>
+  <button onclick="showRole()">Reveal Role</button>
+
+  <div id="roleInfo" class="hidden">
+    <div class="role" id="roleText"></div>
+    <div class="word" id="wordText"></div>
+    <p class="warning">Hide screen & pass device</p>
+    <button onclick="nextPlayer()">Done</button>
+  </div>
+</div>
+
+<div class="card hidden" id="done">
+  <h1>Game Ready 🎉</h1>
+  <p>Both players have seen their roles.</p>
+  <p>Start playing!</p>
+</div>
+
+<script>
+const words = {
+  movies: ["Inception", "Titanic", "Jaws", "Avatar", "Rocky"],
+  tv: ["Friends", "Breaking Bad", "The Office", "Stranger Things"],
+  pop: ["Taylor Swift", "TikTok", "Super Bowl", "Barbie"],
+  animals: ["Elephant", "Dolphin", "Tiger", "Penguin"],
+  food: ["Pizza", "Sushi", "Burger", "Tacos"],
+  sports: ["Basketball", "Soccer", "Tennis", "Boxing"],
+  jobs: ["Firefighter", "Doctor", "Teacher", "Pilot"]
+};
+
+let players = [];
+let roles = [];
+let secretWord = "";
+let current = 0;
+
+function startGame() {
+  const p1 = document.getElementById("p1").value;
+  const p2 = document.getElementById("p2").value;
+  const category = document.getElementById("category").value;
+  const mode = document.getElementById("mode").value;
+
+  if (!p1 || !p2) {
+    alert("Enter both player names");
+    return;
+  }
+
+  players = [p1, p2];
+  secretWord = words[category][Math.floor(Math.random() * words[category].length)];
+
+  if (mode === "known") {
+    roles = ["Innocent", "Mystery"];
+  } else {
+    roles = [Math.random() > 0.5 ? "Innocent" : "Mystery",
+             Math.random() > 0.5 ? "Innocent" : "Mystery"];
+  }
+
+  current = 0;
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("reveal").classList.remove("hidden");
+  updateReveal();
+}
+
+function updateReveal() {
+  document.getElementById("revealTitle").innerText =
+    `${players[current]}, your turn`;
+  document.getElementById("roleInfo").classList.add("hidden");
+}
+
+function showRole() {
+  document.getElementById("roleInfo").classList.remove("hidden");
+  document.getElementById("roleText").innerText = `Role: ${roles[current]}`;
+  document.getElementById("wordText").innerText =
+    roles[current] === "Innocent" ? `Word: ${secretWord}` : "You do NOT know the word";
+}
+
+function nextPlayer() {
+  current++;
+  if (current >= players.length) {
+    document.getElementById("reveal").classList.add("hidden");
+    document.getElementById("done").classList.remove("hidden");
+  } else {
+    updateReveal();
+  }
+}
+</script>
+
+</body>
+</html>
